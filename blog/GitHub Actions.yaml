@@ -1,0 +1,29 @@
+name: Safe Auto Blog Deploy
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - run: npm install || true
+
+      - run: node generate.js || echo "generate failed but continuing"
+
+      - name: Commit safely
+        run: |
+          git config user.name "safe-bot"
+          git config user.email "bot@github.com"
+          git add .
+          git commit -m "auto update" || echo "no changes"
+          git push || echo "push skipped"
